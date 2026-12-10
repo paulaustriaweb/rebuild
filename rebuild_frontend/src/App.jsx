@@ -1,6 +1,8 @@
-import { Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Header from "./components/Header";
 import Register from "./components/Register";
+import Login from "./components/Login";
+import { useState, useEffect } from "react";
 
 // temporary page
 
@@ -31,26 +33,90 @@ function NavLink({ to, label }) {
 }
 
 export default function App() {
+
+    const [user, setUser ] = useState(null);
+    const [message, setMessage ] = useState("");
+
+    // saving the username
+    useEffect(() => {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+        try {
+            const payload = JSON.parse(atob(token.split(".")[1]));
+            setUser({
+                user_id: payload.user_id,
+                username: payload.username,
+                email: payload.email,
+                role: payload.role,
+            });
+        } catch {
+            localStorage.removeItem("token");
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!message) return;
+        const timer = setTimeout(() => setMessage(""), 3000);
+        return () => clearTimeout(timer);
+    }, [message]);
+
+    const pogi = useNavigate();
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        setUser(null);
+        pogi("/login", { replace: true });
+    };
+
+    // guest button
+    const handleGuestLogin = () => {
+        localStorage.removeItem("token");
+        setUser(null);
+        pogi("/reports", { replace: true });
+    };
+    
     return (
         <div className="min-h-dvh flex flex-col bg-gradient-to-b from-gray-50 via-gray-100 to-gray-200">
             <Header />
             <main className="max-w-[1100px] w-full mx-auto mt-10 mb-12 px-6 sm:px-10 py-8 rounded-2xl min-h-[400px] bg-white/95 backdrop-blur-sm shadow-lg ring-1 ring-gray-200">
                 <nav className="flex flex-wrap items-center gap-3 border-b border-gray-200 pb-3">
-                    <NavLink to="/login" label="Login" />
-                    <NavLink to="/register" label="Register" />
-                    <NavLink to="/report" label="Report" />
+                    {!user && <NavLink to="/login" label="Login" />}
+                    {!user && <NavLink to="/register" label="Register" />}
+                    {user && <NavLink to="/report" label="Report" />}
                     <NavLink to="/reports" label="View Reports" />
-                    <NavLink to="/myreports" label="My Reports" />
+                    {user && <NavLink to="/myreports" label="My Reports" />}
+                    {user?.role === "admin" && <NavLink to="/admin" label="Admin" />}
+                   
+                    {user &&(
+                       <div className="ml-auto flex items-center gap-3">
+                       <span className="ml-auto text-sm text-gray-600">
+                            Hi, {user.username}
+                        </span>
+                        <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="px-3 py-2 text-sm font-medium rounded-md text-red-600 hover:bg-red-50 transition-all"
+                        >
+                            Logout
+                        </button>
+                       </div>
+                    )}
                 </nav>
                 
+                {message && (
+                    <p role="alert" className="mt-4 rounded-md bg-blue-50 px-4 py-2 text-sm text-blue-700">
+                        {message}
+                    </p>
+                )}
                 <div className="mt-8">
                     <Routes>
                         <Route path="/" element={<Navigate to="/login" replace />} />
-                        <Route path="/login" element={<Placeholder title="Login" />} />
-                        <Route path="/register" element={<Register title="Register" />} />
+                        <Route path="/login" element={<Login setUser={setUser} setMessage={setMessage} onGuestLogin={handleGuestLogin} />} />
+                        <Route path="/register" element={<Register setMessage={setMessage} />} />
                         <Route path="/report" element={<Placeholder title="Report" />} />
                         <Route path="/reports" element={<Placeholder title="View Reports" />} />
                         <Route path="/myreports" element={<Placeholder title="My Reports" />} />
+                        <Route path="/admin" element={<Placeholder title="Admin" />} />
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                 </div>

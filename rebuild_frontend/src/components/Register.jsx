@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-export default function Register({ setMessage, API_URL }) {
+import { API_URL } from "../config";
+
+export default function Register({ setMessage }) {
   const [form, setForm] = useState({ username: "", email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
@@ -135,6 +137,7 @@ export default function Register({ setMessage, API_URL }) {
               Back to Login
             </button>
           </div>
+       
           {/* === Footer === */}
           <footer className="text-center mt-6 text-sm text-gray-500">
             By registering, you agree to our{" "}
