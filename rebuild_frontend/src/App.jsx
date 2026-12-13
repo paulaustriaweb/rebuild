@@ -2,6 +2,7 @@ import { Routes, Route, Link, Navigate, useLocation, useNavigate } from "react-r
 import Header from "./components/Header";
 import Register from "./components/Register";
 import Login from "./components/Login";
+import Report from "./components/Report";
 import { useState, useEffect } from "react";
 
 // temporary page
@@ -43,6 +44,10 @@ export default function App() {
         if (!token) return;
         try {
             const payload = JSON.parse(atob(token.split(".")[1]));
+            if (payload.exp * 1000 < Date.now()) {
+                localStorage.removeItem("token");
+                return;
+            }
             setUser({
                 user_id: payload.user_id,
                 username: payload.username,
@@ -60,19 +65,19 @@ export default function App() {
         return () => clearTimeout(timer);
     }, [message]);
 
-    const pogi = useNavigate();
+    const navigate = useNavigate();
 
     const handleLogout = () => {
         localStorage.removeItem("token");
         setUser(null);
-        pogi("/login", { replace: true });
+        navigate("/login", { replace: true });
     };
 
     // guest button
     const handleGuestLogin = () => {
         localStorage.removeItem("token");
         setUser(null);
-        pogi("/reports", { replace: true });
+        navigate("/reports", { replace: true });
     };
     
     return (
@@ -113,7 +118,7 @@ export default function App() {
                         <Route path="/" element={<Navigate to="/login" replace />} />
                         <Route path="/login" element={<Login setUser={setUser} setMessage={setMessage} onGuestLogin={handleGuestLogin} />} />
                         <Route path="/register" element={<Register setMessage={setMessage} />} />
-                        <Route path="/report" element={<Placeholder title="Report" />} />
+                        <Route path="/report" element={<Report setMessage={setMessage} />} />
                         <Route path="/reports" element={<Placeholder title="View Reports" />} />
                         <Route path="/myreports" element={<Placeholder title="My Reports" />} />
                         <Route path="/admin" element={<Placeholder title="Admin" />} />

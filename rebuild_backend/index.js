@@ -148,6 +148,34 @@ function authenticateToken(req, res, next ) {
 });
 }
 
+const clean = (v) => (typeof v === 'string' ? v.trim() : '');
+
+//================= create report =======================
+app.post('/api/reports', authenticateToken, async (req, res) => {
+    try {
+        const { type, title, description, item_category, location, date_event } = req.body;
+        if (!clean(type) || !clean(title) || !clean(description) || !clean(location) || !date_event) {
+            return res.status(400).json({ error: 'All fields are required.' });
+        }
+
+        if (!['lost', 'found'].includes(type)) {
+            return res.status(400).json({ error: 'Type must be lost or found.'});
+        }
+
+        const result = await pool.query(
+            `INSERT INTO reports (type, title, description, item_category, location, date_event, user_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            RETURNING *`,
+            [type, clean(title), clean(description), clean(item_category) || null, clean(location), date_event, req.user.user_id]
+        );
+
+        res.status(201).json(result.rows[0]);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Server error.' });
+    }
+});
 
 // global error part 2
 //=============GLOBAL ERROR HANDLER =============

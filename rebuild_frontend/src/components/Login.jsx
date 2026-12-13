@@ -63,14 +63,14 @@ const handleLogin = async (e) => {
         }
 
         setUser({
-            user_id: payload.userid,
+            user_id: payload.user_id,
             username: payload.username,
             email: payload.email,
             role: payload.role,
         });
 
         // sucess, reset, redirect
-        setMessage("Login successfully!");
+        setMessage("Login successful!");
         resetForm();
 
         navigate(payload.role === "admin" ? "/admin" : "/reports", { replace: true });
